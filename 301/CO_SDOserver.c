@@ -440,7 +440,12 @@ void* CO_OD_getDataPointer(CO_SDO_t *SDO, uint16_t entryNo, uint8_t subIndex){
             return 0;
         }
         else{
+#if defined(UINT8_16BITS) && UINT8_16BITS
+            /* length is in bytes; with 16-bit uint8_t an element takes (length + 1) / 2 words */
+            return (void*)(((int8_t*)object->pData) + ((subIndex-1) * ((object->length + 1U) / 2U)));
+#else
             return (void*)(((int8_t*)object->pData) + ((subIndex-1) * object->length));
+#endif
         }
     }
     else{                            /* Object Type is Record */
