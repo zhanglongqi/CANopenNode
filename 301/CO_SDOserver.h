@@ -788,9 +788,14 @@ typedef struct{
  * @return Variable of type uint16_t.
  */
 static inline uint16_t CO_getUint16(const uint8_t data[]){
+#if defined(UINT8_16BITS) && UINT8_16BITS
+    /* one byte per 16-bit word: memcpy with sizeof() would copy whole words */
+    return (uint16_t)((data[0] & 0xFFU) | ((uint16_t)(data[1] & 0xFFU) << 8));
+#else
     uint16_t value;
     memcpy(&value, data, sizeof(value));
     return value;
+#endif
 }
 
 
@@ -801,9 +806,14 @@ static inline uint16_t CO_getUint16(const uint8_t data[]){
  * @return Variable of type uint32_t.
  */
 static inline uint32_t CO_getUint32(const uint8_t data[]){
+#if defined(UINT8_16BITS) && UINT8_16BITS
+    return (uint32_t)(data[0] & 0xFFU) | ((uint32_t)(data[1] & 0xFFU) << 8)
+         | ((uint32_t)(data[2] & 0xFFU) << 16) | ((uint32_t)(data[3] & 0xFFU) << 24);
+#else
     uint32_t value;
     memcpy(&value, data, sizeof(value));
     return value;
+#endif
 }
 
 
@@ -814,7 +824,12 @@ static inline uint32_t CO_getUint32(const uint8_t data[]){
  * @param value Variable of type uint16_t to be written into data.
  */
 static inline void CO_setUint16(uint8_t data[], const uint16_t value){
+#if defined(UINT8_16BITS) && UINT8_16BITS
+    data[0] = (uint8_t)(value & 0xFFU);
+    data[1] = (uint8_t)((value >> 8) & 0xFFU);
+#else
     memcpy(data, &value, sizeof(value));
+#endif
 }
 
 
@@ -825,7 +840,14 @@ static inline void CO_setUint16(uint8_t data[], const uint16_t value){
  * @param value Variable of type uint32_t to be written into data.
  */
 static inline void CO_setUint32(uint8_t data[], const uint32_t value){
+#if defined(UINT8_16BITS) && UINT8_16BITS
+    data[0] = (uint8_t)(value & 0xFFU);
+    data[1] = (uint8_t)((value >> 8) & 0xFFU);
+    data[2] = (uint8_t)((value >> 16) & 0xFFU);
+    data[3] = (uint8_t)((value >> 24) & 0xFFU);
+#else
     memcpy(data, &value, sizeof(value));
+#endif
 }
 
 
